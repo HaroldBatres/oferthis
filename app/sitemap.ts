@@ -1,13 +1,25 @@
 import type { MetadataRoute } from "next";
 import { sql } from "./lib/db";
+import { cached, CACHE_SITEMAP_S } from "./lib/cache";
+
+// Se genera al pedirlo (no en el build) y la consulta de ids se cachea 1 hora,
+// para que los rastreadores no lancen la consulta en cada visita.
+export const dynamic = "force-dynamic";
+
+const getIdsProductos = cached(
+  async () =>
+    (await sql`
+      SELECT id FROM productos
+      WHERE disponible = true OR disponible IS NULL
+    `) as any[],
+  "sitemap-ids",
+  CACHE_SITEMAP_S,
+);
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://www.oferthis.com";
 
-  const productos = (await sql`
-    SELECT id FROM productos
-    WHERE disponible = true OR disponible IS NULL
-  `) as any[];
+  const productos = await getIdsProductos();
 
   const categorias = [
     "tecnologia",

@@ -10,15 +10,15 @@
     },
     {
       "path": "/api/comprobar-disponibilidad",
-      "schedule": "0 4 * * *"
-    },
-    {
-      "path": "/api/cron/aliexpress",
-      "schedule": "0 6 * * *"
+      "schedule": "0 4 * * 1"
     },
     {
       "path": "/api/importar-awin-mibro",
-      "schedule": "0 5 * * *"
+      "schedule": "0 5 * * 3"
+    },
+    {
+      "path": "/api/cron/aliexpress",
+      "schedule": "0 6 * * 5"
     }
   ]
 }
