@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { actualizarPrecioProducto } from "../../services/priceUpdater";
 import { sql } from "../../lib/db";
+import { invalidarCacheProductos } from "../../lib/cache";
 
 function parseNum(texto: unknown) {
   const n = parseFloat(
@@ -163,6 +164,7 @@ export async function POST(request: NextRequest) {
       descuento
     );
 
+    invalidarCacheProductos();
     return NextResponse.json({
       success: true,
       message: "Precio actualizado correctamente",

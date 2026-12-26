@@ -1,13 +1,21 @@
 import Link from "next/link";
 import { sql } from "../../lib/db";
-import { cached, CACHE_LISTADO_S } from "../../lib/cache";
+import {
+  cached,
+  CACHE_LISTADO_S,
+  COLUMNAS_TARJETA,
+  LIMITE_LISTADO,
+} from "../../lib/cache";
 
+// Solo las columnas de las tarjetas y con tope de filas, para que el resultado
+// quede muy por debajo de 2 MB y la caché de Next.js pueda guardarlo.
 const getProductosCategoria = cached(
   async (slugNormalizado: string) =>
     (await sql`
-      SELECT * FROM productos
+      SELECT ${sql.unsafe(COLUMNAS_TARJETA)} FROM productos
       WHERE (disponible = true OR disponible IS NULL)
         AND lower(translate(categoria, 'ÁÀÄÂÉÈËÊÍÌÏÎÓÒÖÔÚÙÜÛÑáàäâéèëêíìïîóòöôúùüûñ', 'AAAAEEEEIIIIOOOOUUUUNaaaaeeeeiiiioooouuuun')) = ${slugNormalizado}
+      LIMIT ${LIMITE_LISTADO}
     `) as any[],
   "productos-categoria",
   CACHE_LISTADO_S,

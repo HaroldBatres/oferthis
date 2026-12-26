@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { sql } from "./lib/db";
 import { cached, CACHE_SITEMAP_S } from "./lib/cache";
 
-// Se genera al pedirlo (no en el build) y la consulta de ids se cachea 1 hora,
+// Se genera al pedirlo (no en el build) y la consulta de ids se cachea 24 horas,
 // para que los rastreadores no lancen la consulta en cada visita.
 export const dynamic = "force-dynamic";
 

@@ -6,7 +6,7 @@ import StoreSection from "@/app/components/StoreSection";
 import NewsletterForm from "@/app/components/NewsletterForm";
 import Benefits from "@/components/Benefits";
 import Footer from "@/components/Footer";
-import { cached, CACHE_PORTADA_S } from "@/app/lib/cache";
+import { cached, CACHE_PORTADA_S, COLUMNAS_TARJETA } from "@/app/lib/cache";
 
 export const metadata = {
   alternates: { canonical: "https://www.oferthis.com" },
@@ -30,7 +30,7 @@ export const metadata = {
 };
 
 // La portada es dinámica (el idioma depende de la cookie), así que revalidate no
-// cachea el HTML: las consultas se cachean abajo con unstable_cache (5 min).
+// cachea el HTML: las consultas se cachean abajo con unstable_cache (3 horas).
 export const revalidate = 300;
 
 const sql = neon(process.env.DATABASE_URL!);
@@ -172,7 +172,7 @@ export default async function HomePage() {
         ) AS rn
       FROM tagged
     )
-    SELECT *
+    SELECT ${sql.unsafe(COLUMNAS_TARJETA)}
     FROM ranked
     WHERE
       (bucket = 'temp' AND rn <= ${cupos[0]})
@@ -185,7 +185,7 @@ export default async function HomePage() {
     LIMIT ${limite}
   `;
 
-  // Las 5 filas de la portada se cachean 5 minutos (clave: mes, que decide la temporada).
+  // Las 5 filas de la portada se cachean 3 horas (clave: mes, que decide la temporada).
   // Así no se lanzan 5 consultas pesadas a Neon en cada visita.
   const cargarPortada = cached(
     async (_mes: number) => (await Promise.all([
@@ -194,7 +194,7 @@ export default async function HomePage() {
         filaTienda("%aliexpress%", [12, 8, 5], 25),
         filaTienda("%ebay%", [12, 8, 5], 25),
         sql`
-          SELECT DISTINCT ON (${sql.unsafe(SQL_DESC_NUM)}, lower(trim(nombre))) *
+          SELECT DISTINCT ON (${sql.unsafe(SQL_DESC_NUM)}, lower(trim(nombre))) ${sql.unsafe(COLUMNAS_TARJETA)}
           FROM productos
           WHERE tienda = 'Mibro'
             AND imagen IS NOT NULL
@@ -205,7 +205,7 @@ export default async function HomePage() {
           LIMIT 25
         `,
         sql`
-          SELECT *
+          SELECT ${sql.unsafe(COLUMNAS_TARJETA)}
           FROM (
             SELECT DISTINCT ON (nombre) *
             FROM productos

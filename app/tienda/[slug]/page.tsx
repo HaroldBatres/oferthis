@@ -6,7 +6,12 @@ import Footer from "@/components/Footer";
 import FavoriteButton from "../../components/FavoriteButton";
 import DiscountBadge from "../../components/DiscountBadge";
 import { sql } from "../../lib/db";
-import { cached, CACHE_LISTADO_S } from "../../lib/cache";
+import {
+  cached,
+  CACHE_LISTADO_S,
+  COLUMNAS_TARJETA,
+  LIMITE_LISTADO,
+} from "../../lib/cache";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -282,11 +287,13 @@ export default async function TiendaPage({ params, searchParams }: Props) {
     </>
   );
 }
-// Listado por tienda cacheado unos minutos (la consulta es pesada: DISTINCT + orden por descuento).
+// Listado por tienda cacheado 6 horas (la consulta es pesada: DISTINCT + orden por descuento).
+// Solo columnas de tarjeta y tope de filas (las de mayor descuento), para quedar
+// muy por debajo de 2 MB: por encima de 2 MB la caché de Next.js no guarda nada.
 const getProductosTienda = cached(
   async (tiendaDb: string) =>
     (await sql`
-    SELECT * FROM (
+    SELECT ${sql.unsafe(COLUMNAS_TARJETA)} FROM (
       SELECT DISTINCT ON (lower(trim(nombre))) *
       FROM productos
       WHERE tienda = ${tiendaDb}
@@ -297,6 +304,7 @@ const getProductosTienda = cached(
       ORDER BY lower(trim(nombre)), ${sql.unsafe(SQL_DESC_NUM)} DESC, id DESC
     ) t
     ORDER BY ${sql.unsafe(SQL_DESC_NUM)} DESC, id DESC
+    LIMIT ${LIMITE_LISTADO}
     `) as any[],
   "productos-tienda",
   CACHE_LISTADO_S,

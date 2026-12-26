@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { sql } from "../../lib/db";
 
 import { requireAdmin } from "../../lib/requireAdmin";
+import { invalidarCacheProductos } from "../../lib/cache";
 
 /**
  * Marca como no disponibles:
@@ -44,6 +45,7 @@ export async function POST() {
       RETURNING id, nombre
     `;
 
+    invalidarCacheProductos();
     return NextResponse.json({
       ok: true,
       marcados: result.length,
