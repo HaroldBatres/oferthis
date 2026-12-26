@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { sql } from "../../lib/db";
 
 import { requireAdmin } from "../../lib/requireAdmin";
+import { invalidarCacheProductos } from "../../lib/cache";
 
 export async function POST(request: NextRequest) {
   const denied = await requireAdmin();
@@ -20,6 +21,7 @@ export async function POST(request: NextRequest) {
 
     await sql`DELETE FROM productos WHERE id = ${Number(id)}`;
 
+    invalidarCacheProductos();
     return NextResponse.json({
       success: true,
       message: "Producto eliminado correctamente",

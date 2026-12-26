@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { sql } from "../../lib/db";
 
 import { requireAdmin } from "../../lib/requireAdmin";
+import { invalidarCacheProductos } from "../../lib/cache";
 
 export async function POST(req: NextRequest) {
   const denied = await requireAdmin();
@@ -43,6 +44,7 @@ export async function POST(req: NextRequest) {
       WHERE id = ${id}
     `;
 
+    invalidarCacheProductos();
     return NextResponse.json({ ok: true });
   } catch (error) {
     console.error("Error actualizar producto:", error);

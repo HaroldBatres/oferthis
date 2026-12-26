@@ -22,7 +22,7 @@ export default async function FavoritosPage() {
 
   if (ids.length > 0) {
     productos = (await sql`
-      SELECT * FROM productos 
+      SELECT id, nombre, precio, antes, descuento, imagen FROM productos 
       WHERE id = ANY(${ids}) AND disponible = true
     `) as any;
   }

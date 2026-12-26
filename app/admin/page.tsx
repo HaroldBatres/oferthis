@@ -46,7 +46,7 @@ export default async function AdminPage({ searchParams }: Props) {
     const like = `%${q}%`;
     if (filtro === "amazon") {
       productos = (await sql`
-        SELECT * FROM productos
+        SELECT id, nombre, tienda, precio, antes, descuento, categoria, imagen, url, etiqueta, disponible FROM productos
         WHERE tienda ILIKE '%amazon%'
           AND nombre ILIKE ${like}
         ORDER BY id DESC
@@ -54,7 +54,7 @@ export default async function AdminPage({ searchParams }: Props) {
       `) as any[];
     } else if (filtro === "ebay") {
       productos = (await sql`
-        SELECT * FROM productos
+        SELECT id, nombre, tienda, precio, antes, descuento, categoria, imagen, url, etiqueta, disponible FROM productos
         WHERE tienda ILIKE '%ebay%'
           AND nombre ILIKE ${like}
         ORDER BY id DESC
@@ -62,7 +62,7 @@ export default async function AdminPage({ searchParams }: Props) {
       `) as any[];
     } else if (filtro === "aliexpress") {
       productos = (await sql`
-        SELECT * FROM productos
+        SELECT id, nombre, tienda, precio, antes, descuento, categoria, imagen, url, etiqueta, disponible FROM productos
         WHERE tienda ILIKE '%aliexpress%'
           AND nombre ILIKE ${like}
         ORDER BY id DESC
@@ -70,7 +70,7 @@ export default async function AdminPage({ searchParams }: Props) {
       `) as any[];
     } else if (filtro === "casadellibro") {
       productos = (await sql`
-        SELECT * FROM productos
+        SELECT id, nombre, tienda, precio, antes, descuento, categoria, imagen, url, etiqueta, disponible FROM productos
         WHERE (tienda ILIKE '%casadellibro%' OR tienda ILIKE '%casa del libro%')
           AND nombre ILIKE ${like}
         ORDER BY id DESC
@@ -78,7 +78,7 @@ export default async function AdminPage({ searchParams }: Props) {
       `) as any[];
     } else {
       productos = (await sql`
-        SELECT * FROM productos
+        SELECT id, nombre, tienda, precio, antes, descuento, categoria, imagen, url, etiqueta, disponible FROM productos
         WHERE nombre ILIKE ${like}
         ORDER BY id DESC
         LIMIT 50
@@ -86,35 +86,35 @@ export default async function AdminPage({ searchParams }: Props) {
     }
   } else if (filtro === "amazon") {
     productos = (await sql`
-      SELECT * FROM productos
+      SELECT id, nombre, tienda, precio, antes, descuento, categoria, imagen, url, etiqueta, disponible FROM productos
       WHERE tienda ILIKE '%amazon%'
       ORDER BY id DESC
       LIMIT 50
     `) as any[];
   } else if (filtro === "ebay") {
     productos = (await sql`
-      SELECT * FROM productos
+      SELECT id, nombre, tienda, precio, antes, descuento, categoria, imagen, url, etiqueta, disponible FROM productos
       WHERE tienda ILIKE '%ebay%'
       ORDER BY id DESC
       LIMIT 50
     `) as any[];
   } else if (filtro === "aliexpress") {
     productos = (await sql`
-      SELECT * FROM productos
+      SELECT id, nombre, tienda, precio, antes, descuento, categoria, imagen, url, etiqueta, disponible FROM productos
       WHERE tienda ILIKE '%aliexpress%'
       ORDER BY id DESC
       LIMIT 50
     `) as any[];
   } else if (filtro === "casadellibro") {
     productos = (await sql`
-      SELECT * FROM productos
+      SELECT id, nombre, tienda, precio, antes, descuento, categoria, imagen, url, etiqueta, disponible FROM productos
       WHERE tienda ILIKE '%casadellibro%' OR tienda ILIKE '%casa del libro%'
       ORDER BY id DESC
       LIMIT 50
     `) as any[];
   } else {
     productos = (await sql`
-      SELECT * FROM productos
+      SELECT id, nombre, tienda, precio, antes, descuento, categoria, imagen, url, etiqueta, disponible FROM productos
       ORDER BY id DESC
       LIMIT 50
     `) as any[];

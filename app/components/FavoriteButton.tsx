@@ -7,6 +7,23 @@ type Props = {
   productId: number;
 };
 
+// Una sola petición a /api/favoritos por carga de página, compartida por todas
+// las tarjetas (antes cada tarjeta lanzaba su propia consulta a Neon).
+let favoritosPromise: Promise<number[]> | null = null;
+
+function cargarFavoritos(): Promise<number[]> {
+  if (!favoritosPromise) {
+    favoritosPromise = fetch("/api/favoritos")
+      .then((res) => res.json())
+      .then((data) => (Array.isArray(data.favoritos) ? data.favoritos : []))
+      .catch(() => {
+        favoritosPromise = null;
+        return [];
+      });
+  }
+  return favoritosPromise;
+}
+
 export default function FavoriteButton({ productId }: Props) {
   const { isSignedIn } = useAuth();
   const [isFavorite, setIsFavorite] = useState(false);
@@ -15,12 +32,13 @@ export default function FavoriteButton({ productId }: Props) {
   useEffect(() => {
     if (!isSignedIn) return;
 
-    fetch("/api/favoritos")
-      .then((res) => res.json())
-      .then((data) => {
-        setIsFavorite(data.favoritos?.includes(productId) || false);
-      })
-      .catch(() => {});
+    let activo = true;
+    cargarFavoritos().then((favoritos) => {
+      if (activo) setIsFavorite(favoritos.includes(productId));
+    });
+    return () => {
+      activo = false;
+    };
   }, [isSignedIn, productId]);
 
   const toggleFavorite = async (e: React.MouseEvent) => {
@@ -43,7 +61,14 @@ export default function FavoriteButton({ productId }: Props) {
     });
 
     if (res.ok) {
-      setIsFavorite(!isFavorite);
+      const nuevo = !isFavorite;
+      setIsFavorite(nuevo);
+      // Mantener al día la lista compartida para otras tarjetas del mismo producto.
+      favoritosPromise = cargarFavoritos().then((favoritos) =>
+        nuevo
+          ? Array.from(new Set([...favoritos, productId]))
+          : favoritos.filter((id) => id !== productId)
+      );
     }
 
     setLoading(false);

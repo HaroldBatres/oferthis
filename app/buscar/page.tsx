@@ -1,6 +1,43 @@
 import Footer from "../../components/Footer";
 import ProductCard from "../components/ProductCard";
 import { sql } from "../lib/db";
+import { cached, CACHE_BUSQUEDA_S } from "../lib/cache";
+
+// Columnas de las tarjetas + autor (se usa para el filtro ?autor=).
+const COLUMNAS_BUSQUEDA =
+  "id, nombre, tienda, precio, antes, descuento, categoria, imagen, url, autor";
+
+// La búsqueda no tenía caché: cada visita (o bot) consultaba Neon.
+const getTodosLosChollos = cached(
+  async () =>
+    (await sql`
+      SELECT ${sql.unsafe(COLUMNAS_BUSQUEDA)} FROM productos
+      WHERE disponible IS DISTINCT FROM false
+        AND imagen IS NOT NULL
+      ORDER BY id DESC
+      LIMIT 80
+    `) as any[],
+  "buscar-todos",
+  CACHE_BUSQUEDA_S,
+);
+
+const getResultadosBusqueda = cached(
+  async (query: string) =>
+    (await sql`
+      SELECT ${sql.unsafe(COLUMNAS_BUSQUEDA)} FROM productos
+      WHERE disponible IS DISTINCT FROM false
+        AND (
+          nombre ILIKE ${"%" + query + "%"}
+          OR categoria ILIKE ${"%" + query + "%"}
+          OR tienda ILIKE ${"%" + query + "%"}
+          OR COALESCE(autor, '') ILIKE ${"%" + query + "%"}
+        )
+      ORDER BY id DESC
+      LIMIT 80
+    `) as any[],
+  "buscar-q",
+  CACHE_BUSQUEDA_S,
+);
 import { searchEbayOfertas } from "../services/ebay";
 
 type Props = {
@@ -32,13 +69,7 @@ export default async function BuscarPage({ searchParams }: Props) {
   const maxN = max ? parseFloat(max) : null;
 
   if (!query) {
-    let todos = (await sql`
-      SELECT * FROM productos
-      WHERE disponible IS DISTINCT FROM false
-        AND imagen IS NOT NULL
-      ORDER BY id DESC
-      LIMIT 80
-    `) as any[];
+    let todos = [...(await getTodosLosChollos())];
 
     if (autorQ) {
       todos = todos.filter((p) =>
@@ -87,18 +118,7 @@ export default async function BuscarPage({ searchParams }: Props) {
     );
   }
 
-  let locales = (await sql`
-    SELECT * FROM productos
-    WHERE disponible IS DISTINCT FROM false
-      AND (
-        nombre ILIKE ${"%" + query + "%"}
-        OR categoria ILIKE ${"%" + query + "%"}
-        OR tienda ILIKE ${"%" + query + "%"}
-        OR COALESCE(autor, '') ILIKE ${"%" + query + "%"}
-      )
-    ORDER BY id DESC
-    LIMIT 80
-  `) as any[];
+  let locales = [...(await getResultadosBusqueda(query))];
 
   if (autorQ) {
     locales = locales.filter((p) =>

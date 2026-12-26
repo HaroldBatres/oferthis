@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { sql } from "../../lib/db";
+import { invalidarCacheProductos } from "../../lib/cache";
 
 export async function POST(request: NextRequest) {
   try {
@@ -21,6 +22,7 @@ export async function POST(request: NextRequest) {
       WHERE id = ${Number(id)}
     `;
 
+    invalidarCacheProductos();
     return NextResponse.json({
       success: true,
       message: "Producto marcado como caducado",

@@ -4,11 +4,17 @@ import ShareButton from "../../components/ShareButton";
 import Footer from "../../../components/Footer";
 import { sql } from "../../lib/db";
 import { cache } from "react";
-import { cached, CACHE_PRODUCTO_S } from "../../lib/cache";
+import { cached, CACHE_PRODUCTO_S, COLUMNAS_TARJETA } from "../../lib/cache";
 
-// Una sola consulta por producto, compartida entre generateMetadata y la página, y cacheada unos minutos.
+// Columnas que usan la ficha y sus metadatos. Se dejan fuera historial_precios,
+// autor, etiqueta, etc., que la ficha no muestra.
+const COLUMNAS_FICHA =
+  "id, nombre, tienda, precio, antes, descuento, categoria, imagen, imagenes, url, descripcion, caracteristicas, disponible, entrega";
+
+// Una sola consulta por producto, compartida entre generateMetadata y la página, y cacheada 3 horas.
 const getProductoCached = cached(
-  async (id: number) => (await sql`SELECT * FROM productos WHERE id = ${id}`) as any[],
+  async (id: number) =>
+    (await sql`SELECT ${sql.unsafe(COLUMNAS_FICHA)} FROM productos WHERE id = ${id}`) as any[],
   "producto-por-id",
   CACHE_PRODUCTO_S,
 );
@@ -17,7 +23,7 @@ const getProducto = cache(async (id: number) => (await getProductoCached(id))[0]
 const getRelacionados = cached(
   async (categoria: string, id: number) =>
     (await sql`
-      SELECT * FROM productos
+      SELECT ${sql.unsafe(COLUMNAS_TARJETA)} FROM productos
       WHERE categoria = ${categoria}
         AND id != ${id}
         AND (disponible = true OR disponible IS NULL)
