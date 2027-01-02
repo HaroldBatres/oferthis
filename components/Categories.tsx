@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 
 const cats = [
   { name: "Tecnología", icon: "💻", q: "tecnologia" },
@@ -34,7 +35,15 @@ const todasLasPromos = [
     href: "/buscar?q=regalo",
     bg: "from-red-600 to-green-900",
     emoji: "🎁",
-    meses: [11, 12, 1],
+    meses: [11, 12],
+  },
+  {
+    title: "Rebajas de enero",
+    text: "Ofertas para empezar el año.",
+    href: "/tienda/amazon",
+    bg: "from-orange-600 to-orange-900",
+    emoji: "🏷️",
+    meses: [1],
   },
   {
     title: "Halloween",
@@ -91,6 +100,7 @@ export default function Categories({ mostrarHalloween = false, mes }: Categories
     return p.meses.includes(mes);
   });
   const [i, setI] = useState(0);
+  const t = useTranslations("Home");
 
   const catIconHoverStyles = `
     .cat-icon-glow {
@@ -147,8 +157,8 @@ export default function Categories({ mostrarHalloween = false, mes }: Categories
             className={`absolute inset-0 flex flex-col justify-center bg-gradient-to-br ${promo.bg} px-8 py-3`}
           >
             <span className="text-2xl">{promo.emoji}</span>
-            <h3 className="mt-0.5 text-base font-black text-white md:text-lg">{promo.title}</h3>
-            <p className="text-xs text-white/90">{promo.text}</p>
+            <h3 className="mt-0.5 text-base font-black text-white md:text-lg">{promo.title === "Rebajas de enero" ? t("januarySales") : promo.title}</h3>
+            <p className="text-xs text-white/90">{promo.title === "Rebajas de enero" ? t("januarySalesText") : promo.text}</p>
             <span className="mt-2 inline-flex w-fit rounded-full bg-white px-3 py-1 text-[11px] font-bold text-gray-900">
               Ver ofertas →
             </span>

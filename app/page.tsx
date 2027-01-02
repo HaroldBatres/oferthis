@@ -1,4 +1,5 @@
 import { neon } from "@neondatabase/serverless";
+import { getTranslations } from "next-intl/server";
 import Hero from "@/components/Hero";
 import Categories from "@/components/Categories";
 import ChollazosDelDia from "@/app/components/ChollazosDelDia";
@@ -246,8 +247,9 @@ export default async function HomePage() {
   const mibroFila = sinRepetidos(mibro as any[], vistos, 10);
   const librosFila = sinRepetidos(libros as any[], vistos, 10);
 
+  const t = await getTranslations("Home");
   const tituloAmazon =
-    mes === 11 ? "Black Friday en Amazon" : mes === 12 ? "Regalos de Navidad en Amazon" : "Ofertas de Amazon";
+    mes === 11 ? "Black Friday en Amazon" : mes === 12 ? "Regalos de Navidad en Amazon" : mes === 1 ? t("januarySalesAmazon") : "Ofertas de Amazon";
 
   return (
     <main className="min-h-screen bg-[#070b16]">
